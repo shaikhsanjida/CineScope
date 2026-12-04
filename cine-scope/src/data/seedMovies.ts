@@ -46,6 +46,6 @@ export interface MovieSummary {
        Title: "Game of Thrones",
        Year: "2011-2019",
        Type: "series",
-       Poster: "https://m.media-amazon.com/images/M/MV5BYWZ4YmM3ZDItNWY2Ni00ZTZkLThiZTItN2I0M2I1ODI2ZWFjXkEyXkFqcGdeQXVyNTI4MzE4MDU@._V1_SX300.jpg",
+       Poster: "N/A",
      },
    ]
