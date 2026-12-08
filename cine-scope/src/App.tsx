@@ -14,9 +14,11 @@ function App() {
   const [query, setQuery] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
   const [movies, setMovies] = useState<MovieSummary[]>([])
+  const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [status, setStatus] = useState<Status>("idle")
   const [error, setError] = useState("")
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(query), 300)
@@ -26,18 +28,20 @@ function App() {
   useEffect(() => {
     if (debouncedQuery.trim() === "") {
       setMovies([])
+      setPage(1)
       setTotal(0)
       setStatus("idle")
       return
     }
 
     let cancelled = false
+    setPage(1)
     setStatus("loading")
     setError("")
 
-    searchMovies(debouncedQuery)
+    searchMovies(debouncedQuery, 1)
       .then((result) => {
-        if (cancelled) return // an older answer arrived late - ignore it
+        if (cancelled) return
         setMovies(result.movies)
         setTotal(result.totalResults)
         setStatus("success")
@@ -47,7 +51,7 @@ function App() {
         if (err instanceof Error && err.message === "Movie not found!") {
           setMovies([])
           setTotal(0)
-          setStatus("success") // a valid answer: zero movies
+          setStatus("success")
           return
         }
         setTotal(0)
@@ -59,6 +63,32 @@ function App() {
       cancelled = true
     }
   }, [debouncedQuery])
+
+  async function loadMore() {
+    if (isLoadingMore) return
+    const nextPage = page + 1
+    setPage(nextPage)
+    setIsLoadingMore(true)
+    try {
+      const result = await searchMovies(debouncedQuery, nextPage)
+      setMovies([...movies, ...result.movies])
+      setStatus("success")
+    } catch (err: unknown) {
+      if (
+        err instanceof Error &&
+        err.message.toLowerCase().includes("too many results")
+      ) {
+        setStatus("success")
+        return
+      }
+      setError(err instanceof Error ? err.message : "Could not load more")
+      setStatus("error")
+    } finally {
+      setIsLoadingMore(false)
+    }
+  }
+
+  const hasMore = movies.length < total
 
   return (
     <div className="min-h-screen bg-slate-900">
@@ -106,6 +136,21 @@ function App() {
           <p className="mt-6 text-center text-slate-400">
             No movies found for &ldquo;{debouncedQuery}&rdquo;.
           </p>
+        )}
+
+        {status === "success" && hasMore && (
+          <div className="mt-8 text-center">
+            <button
+              onClick={loadMore}
+              className="rounded-lg bg-amber-400 px-6 py-2.5 font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50"
+              disabled={isLoadingMore}
+            >
+              {isLoadingMore ? "Loading..." : "Load More"}
+            </button>
+            <p className="mt-2 text-xs text-slate-500">
+              Showing {movies.length} of about {total} results
+            </p>
+          </div>
         )}
       </section>
     </div>
