@@ -1,10 +1,5 @@
-export interface MovieSummary {
-     imdbID: string
-     Title: string
-     Year: string
-     Type: string
-     Poster: string
-   }
+import type { MovieSummary } from "../lib/omdb"
+
    export const seedMovies: MovieSummary[] = [
      {
        imdbID: "tt1375666",

@@ -1,4 +1,4 @@
-   import type { MovieSummary } from "../data/seedMovies"
+   import type { MovieSummary } from "../lib/omdb"
 
    function MovieCard({ movie }: { movie: MovieSummary }) {
      return (

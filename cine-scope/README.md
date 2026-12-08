@@ -2,6 +2,34 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## Getting started
+
+1. **Clone the repository and move into the project folder**
+   ```bash
+   git clone <your-repo-url>
+   cd <your-project-folder>
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Configure your environment variables**
+   Copy `.env.example` to `.env` and add your free [OMDb API](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams) key:
+   ```bash
+   cp .env.example .env
+   ```
+   Then set `VITE_OMDB_API_KEY` inside `.env`:
+   ```env
+   VITE_OMDB_API_KEY=your_omdb_api_key_here
+   ```
+
+4. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

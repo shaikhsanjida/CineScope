@@ -1,24 +1,47 @@
    const API_BASE = "https://www.omdbapi.com/"
 
-   export interface OmdbSearchResponse {
-     Search?: { imdbID: string; Title: string; Year: string; Type: string; Poster: string }[]
-     totalResults?: string
-     Response: "True" | "False"
-     Error?: string
+   export interface MovieSummary {
+     imdbID: string
+     Title: string
+     Year: string
+     Type: string
+     Poster: string
    }
 
-   export async function searchMovies(query: string): Promise<
-     { imdbID: string; Title: string; Year: string; Type: string; Poster: string }[]
-   > {
-     const apiKey = import.meta.env.VITE_OMDB_API_KEY as string
-     const url = `${API_BASE}?s=${encodeURIComponent(query)}&apikey=${apiKey}`
-     const res = await fetch(url)
+   export interface SearchResult {
+     movies: MovieSummary[]
+     totalResults: number
+   }
+
+   export function buildSearchUrl(query: string, page: number, apiKey: string): string {
+     const params = new URLSearchParams()
+     params.set("s", query)
+     params.set("page", String(page))
+     params.set("apikey", apiKey)
+     return `${API_BASE}?${params.toString()}`
+   }
+
+   export function omdbApiKey(): string {
+     const key = import.meta.env.VITE_OMDB_API_KEY
+     if (!key) {
+       throw new Error(
+         "Missing API key: create a .env file with VITE_OMDB_API_KEY (free key at https://www.omdbapi.com/apikey.aspx)"
+       )
+     }
+     return key
+   }
+
+   export async function searchMovies(query: string, page = 1): Promise<SearchResult> {
+     const res = await fetch(buildSearchUrl(query, page, omdbApiKey()))
      if (!res.ok) {
        throw new Error(`OMDB request failed with status ${res.status}`)
      }
-     const data: OmdbSearchResponse = await res.json()
+     const data = await res.json()
      if (data.Response === "False") {
        throw new Error(data.Error ?? "OMDB returned an error")
      }
-     return data.Search ?? []
+     return {
+       movies: data.Search ?? [],
+       totalResults: parseInt(data.totalResults ?? "0", 10),
+     }
    }

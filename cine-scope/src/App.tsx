@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { seedMovies } from "./data/seedMovies"
-import type { MovieSummary } from "./data/seedMovies"
+import type { MovieSummary } from "./lib/omdb"
 import { searchMovies } from "./lib/omdb"
 
 import MovieCard from "./components/MovieCard.tsx"
@@ -14,6 +14,7 @@ function App() {
   const [query, setQuery] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
   const [movies, setMovies] = useState<MovieSummary[]>([])
+  const [total, setTotal] = useState(0)
   const [status, setStatus] = useState<Status>("idle")
   const [error, setError] = useState("")
 
@@ -25,6 +26,7 @@ function App() {
   useEffect(() => {
     if (debouncedQuery.trim() === "") {
       setMovies([])
+      setTotal(0)
       setStatus("idle")
       return
     }
@@ -34,18 +36,21 @@ function App() {
     setError("")
 
     searchMovies(debouncedQuery)
-      .then((results) => {
+      .then((result) => {
         if (cancelled) return // an older answer arrived late - ignore it
-        setMovies(results)
+        setMovies(result.movies)
+        setTotal(result.totalResults)
         setStatus("success")
       })
       .catch((err: unknown) => {
         if (cancelled) return
         if (err instanceof Error && err.message === "Movie not found!") {
           setMovies([])
+          setTotal(0)
           setStatus("success") // a valid answer: zero movies
           return
         }
+        setTotal(0)
         setError(err instanceof Error ? err.message : "Search failed")
         setStatus("error")
       })
@@ -63,7 +68,7 @@ function App() {
       <div className="mx-auto max-w-5xl px-4">
         {status === "success" && debouncedQuery.trim() !== "" && movies.length > 0 && (
           <p className="mt-2 text-sm text-slate-400">
-            {movies.length} result{movies.length === 1 ? "" : "s"} for{" "}
+            About {total} result{total === 1 ? "" : "s"} for{" "}
             <span className="text-amber-400">{debouncedQuery}</span>
           </p>
         )}
