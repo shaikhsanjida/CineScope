@@ -4,6 +4,7 @@ import type { MovieSummary } from "./lib/omdb"
 import { searchMovies } from "./lib/omdb"
 
 import MovieCard from "./components/MovieCard.tsx"
+import SkeletonCard from "./components/SkeletonCard"
 import Navbar from "./components/Navbar"
 import Hero from "./components/Hero"
 import SearchBar from "./components/SearchBar"
@@ -92,67 +93,82 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-900">
-      <Navbar />
-      <Hero />
-      <SearchBar value={query} onChange={setQuery} onSubmit={setQuery} />
-      <div className="mx-auto max-w-5xl px-4">
-        {status === "success" && debouncedQuery.trim() !== "" && movies.length > 0 && (
-          <p className="mt-2 text-sm text-slate-400">
-            About {total} result{total === 1 ? "" : "s"} for{" "}
-            <span className="text-amber-400">{debouncedQuery}</span>
-          </p>
-        )}
-      </div>
-      <section className="mx-auto max-w-5xl px-4 py-10">
-        <h2 className="text-lg font-semibold text-white">Popular right now</h2>
-
-        {status === "loading" && (
-          <p className="mt-6 text-center text-slate-400">Searching...</p>
-        )}
-
-        {status === "error" && (
-          <p className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-center text-red-300">
-            {error}
-          </p>
-        )}
-
-        {status === "idle" && (
-          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {seedMovies.map((m) => (
-              <MovieCard key={m.imdbID} movie={m} />
-            ))}
-          </div>
-        )}
-
-        {status === "success" && movies.length > 0 && (
-          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {movies.map((m) => (
-              <MovieCard key={m.imdbID} movie={m} />
-            ))}
-          </div>
-        )}
-
-        {status === "success" && movies.length === 0 && (
-          <p className="mt-6 text-center text-slate-400">
-            No movies found for &ldquo;{debouncedQuery}&rdquo;.
-          </p>
-        )}
-
-        {status === "success" && hasMore && (
-          <div className="mt-8 text-center">
-            <button
-              onClick={loadMore}
-              className="rounded-lg bg-amber-400 px-6 py-2.5 font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50"
-              disabled={isLoadingMore}
-            >
-              {isLoadingMore ? "Loading..." : "Load More"}
-            </button>
-            <p className="mt-2 text-xs text-slate-500">
-              Showing {movies.length} of about {total} results
+      <div className=" max-w-5xl mx-auto px-5 lg:px-0 ">
+        <Navbar />
+        <Hero />
+        <SearchBar value={query} onChange={setQuery} onSubmit={setQuery} />
+        <div className="mx-auto max-w-5xl px-4">
+          {status === "success" && debouncedQuery.trim() !== "" && movies.length > 0 && (
+            <p className="mt-2 text-sm text-slate-400">
+              About {total} result{total === 1 ? "" : "s"} for{" "}
+              <span className="text-amber-400">{debouncedQuery}</span>
             </p>
-          </div>
-        )}
-      </section>
+          )}
+        </div>
+        <section className="mx-auto max-w-5xl px-4 py-10">
+          {status === "idle" && (
+            <>
+              <h2 className="text-lg font-semibold text-white">Popular right now</h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                {seedMovies.map((m) => (
+                  <MovieCard key={m.imdbID} movie={m} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {status === "loading" && (
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <SkeletonCard key={`search-skeleton-${i}`} />
+              ))}
+            </div>
+          )}
+
+          {status === "error" && (
+            <p className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-center text-red-300">
+              {error}
+            </p>
+          )}
+
+          {status === "success" && movies.length > 0 && (
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {movies.map((m) => (
+                <MovieCard key={m.imdbID} movie={m} />
+              ))}
+            </div>
+          )}
+
+          {isLoadingMore && (
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <SkeletonCard key={`more-skeleton-${i}`} />
+              ))}
+            </div>
+          )}
+
+          {status === "success" && movies.length === 0 && (
+            <p className="mt-6 text-center text-slate-400">
+              No movies found for &ldquo;{debouncedQuery}&rdquo;.
+            </p>
+          )}
+
+          {status === "success" && hasMore && (
+            <div className="mt-8 text-center">
+              <button
+                onClick={loadMore}
+                className="rounded-lg bg-amber-400 px-6 py-2.5 font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50"
+                disabled={isLoadingMore}
+              >
+                {isLoadingMore ? "Loading..." : "Load More"}
+              </button>
+              <p className="mt-2 text-xs text-slate-500">
+                Showing {movies.length} of about {total} results
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   )
 }

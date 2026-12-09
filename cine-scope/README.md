@@ -56,5 +56,11 @@ If you are developing a production application, we recommend enabling type-aware
   }
 }
 ```
+
+CineScope drives search and results rendering through a `Status` type (`"idle"`, `"loading"`, `"success"`, and `"error"`) in `App.tsx`: it starts in `"idle"` showing the seed movies under "Popular right now" (and returns there when the search query is cleared), switches to `"loading"` to render ten pulsing `SkeletonCard` placeholders while ignoring stale responses from earlier searches, moves to `"success"` once a response resolves to show movie cards, optional `loadingMore` skeleton rows below the grid, or a no-results message, and enters `"error"` to display a friendly error message if the request fails.
+
 ![CineScope Week 1 Screenshot](assets/week1.png)
+![CineScope Week 2 Screenshot](assests/skeletoncard.png)
+![CineScope Week 2 Screenshot](assests/liveresults.png)
+
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
