@@ -22,7 +22,7 @@ export default function SearchBar({ value, onChange, onSubmit }: SearchBarProps)
       />
       <button
         type="submit"
-        className="rounded-lg bg-amber-500 px-5 py-2 font-medium text-slate-950 hover:bg-amber-400"
+        className="rounded-lg bg-green-500 px-5 py-2 font-medium text-slate-950 hover:bg-amber-400"
       >
         Search
       </button>
