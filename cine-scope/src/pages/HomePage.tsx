@@ -93,7 +93,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-slate-900">
-      <div className="max-w-5xl mx-auto px-5 lg:px-0">
+      <div className="max-w-6xl mx-auto px-5 lg:px-0">
         <Navbar />
         <Hero />
         <SearchBar value={query} onChange={setQuery} onSubmit={setQuery} />
@@ -105,7 +105,7 @@ export default function HomePage() {
             </p>
           )}
         </div>
-        <section className="mx-auto max-w-5xl px-4 py-10">
+        <section className="mx-auto px-4 py-10">
           {status === "idle" && (
             <>
               <h2 className="text-lg font-semibold text-white">Popular right now</h2>
