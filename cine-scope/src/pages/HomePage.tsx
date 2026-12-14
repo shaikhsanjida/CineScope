@@ -14,6 +14,8 @@ type Status = "idle" | "loading" | "success" | "error"
 export default function HomePage() {
   const [query, setQuery] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
+  const [typeFilter, setTypeFilter] = useState("")
+  const [yearInput, setYearInput] = useState("")
   const [movies, setMovies] = useState<MovieSummary[]>([])
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
@@ -27,20 +29,20 @@ export default function HomePage() {
   }, [query])
 
   useEffect(() => {
+    setPage(1)
+
     if (debouncedQuery.trim() === "") {
       setMovies([])
-      setPage(1)
       setTotal(0)
       setStatus("idle")
       return
     }
 
     let cancelled = false
-    setPage(1)
     setStatus("loading")
     setError("")
 
-    searchMovies(debouncedQuery, 1)
+    searchMovies(debouncedQuery, 1, typeFilter, yearInput)
       .then((result) => {
         if (cancelled) return
         setMovies(result.movies)
@@ -63,7 +65,7 @@ export default function HomePage() {
     return () => {
       cancelled = true
     }
-  }, [debouncedQuery])
+  }, [debouncedQuery, typeFilter, yearInput])
 
   async function loadMore() {
     if (isLoadingMore) return
@@ -71,7 +73,7 @@ export default function HomePage() {
     setPage(nextPage)
     setIsLoadingMore(true)
     try {
-      const result = await searchMovies(debouncedQuery, nextPage)
+      const result = await searchMovies(debouncedQuery, nextPage, typeFilter, yearInput)
       setMovies([...movies, ...result.movies])
       setStatus("success")
     } catch (err: unknown) {
@@ -98,6 +100,35 @@ export default function HomePage() {
         <Hero />
         <SearchBar value={query} onChange={setQuery} onSubmit={setQuery} />
         <div className="mx-auto max-w-5xl px-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {[
+              ["", "All"],
+              ["movie", "Movies"],
+              ["series", "Series"],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                onClick={() => setTypeFilter(value)}
+                aria-pressed={typeFilter === value}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                  typeFilter === value
+                    ? "bg-amber-400 text-slate-900"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+            <input
+              type="text"
+              value={yearInput}
+              onChange={(e) => setYearInput(e.target.value)}
+              placeholder="Year (e.g. 2008)"
+              aria-label="Filter by year"
+              maxLength={4}
+              className="w-36 rounded-full border border-slate-700 bg-slate-800 px-4 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400"
+            />
+          </div>
           {status === "success" && debouncedQuery.trim() !== "" && movies.length > 0 && (
             <p className="mt-2 text-sm text-slate-400">
               About {total} result{total === 1 ? "" : "s"} for{" "}

@@ -28,10 +28,18 @@ export interface MovieDetail extends MovieSummary {
   imdbRating: string
 }
 
-export function buildSearchUrl(query: string, page: number, apiKey: string): string {
+export function buildSearchUrl(
+  query: string,
+  page: number,
+  apiKey: string,
+  type?: string,
+  year?: string,
+): string {
   const params = new URLSearchParams()
   params.set("s", query)
   params.set("page", String(page))
+  if (type) params.set("type", type)
+  if (year) params.set("y", year)
   params.set("apikey", apiKey)
   return `${API_BASE}?${params.toString()}`
 }
@@ -54,8 +62,13 @@ export function omdbApiKey(): string {
   return key
 }
 
-export async function searchMovies(query: string, page = 1): Promise<SearchResult> {
-  const res = await fetch(buildSearchUrl(query, page, omdbApiKey()))
+export async function searchMovies(
+  query: string,
+  page = 1,
+  type?: string,
+  year?: string,
+): Promise<SearchResult> {
+  const res = await fetch(buildSearchUrl(query, page, omdbApiKey(), type, year))
   if (!res.ok) {
     throw new Error(`OMDB request failed with status ${res.status}`)
   }
