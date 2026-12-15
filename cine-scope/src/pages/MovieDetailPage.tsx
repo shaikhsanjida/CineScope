@@ -8,11 +8,14 @@ function MovieDetailPage() {
   const [movie, setMovie] = useState<MovieDetail | null>(null)
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
   const [error, setError] = useState("")
+  const [posterFailed, setPosterFailed] = useState(false)
 
   useEffect(() => {
+    setPosterFailed(false)
     if (!imdbID) return
     let cancelled = false
     setStatus("loading")
+    setError("")
     getMovieById(imdbID)
       .then((data) => {
         if (cancelled) return
@@ -41,9 +44,38 @@ function MovieDetailPage() {
     return (
       <div className="mx-auto max-w-5xl px-4 py-20 text-center">
         <p className="text-red-300">{error}</p>
-        <Link to="/" className="mt-4 inline-block text-amber-400 hover:underline">
-          Back to search
-        </Link>
+        <div className="mt-4 flex justify-center gap-3">
+          <button
+            onClick={() => {
+              if (!imdbID) {
+                setError("Missing movie ID")
+                setStatus("error")
+                return
+              }
+              setPosterFailed(false)
+              setError("")
+              setStatus("loading")
+              getMovieById(imdbID)
+                .then((data) => {
+                  setMovie(data)
+                  setStatus("success")
+                })
+                .catch((err: unknown) => {
+                  setError(err instanceof Error ? err.message : "Could not load this movie")
+                  setStatus("error")
+                })
+            }}
+            className="rounded-lg bg-amber-400 px-5 py-2 font-semibold text-slate-900 hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+          >
+            Try again
+          </button>
+          <Link
+            to="/"
+            className="rounded-lg border border-slate-700 px-5 py-2 text-slate-300 hover:border-slate-500 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+          >
+            Back to search
+          </Link>
+        </div>
       </div>
     )
   }
@@ -57,23 +89,26 @@ function MovieDetailPage() {
     ["Awards", movie?.Awards],
   ].filter(([, value]) => value && value !== "N/A") as [string, string][]
 
+  const title = movie?.Title?.trim() || "movie"
+  const showPoster = Boolean(movie?.Poster && movie.Poster !== "N/A" && !posterFailed)
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto max-w-5xl px-4 py-10">
-        <Link to="/" className="text-sm text-amber-400 hover:underline">
+        <Link
+          to="/"
+          className="text-sm text-amber-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
           Back to search
         </Link>
 
         <div className="mt-6 grid gap-8 md:grid-cols-[240px_1fr]">
           <div>
-            {movie?.Poster && movie.Poster !== "N/A" ? (
+            {showPoster ? (
               <img
-                src={movie.Poster}
-                alt={`Poster of ${movie?.Title}`}
-                onError={(e) => {
-                  e.currentTarget.src =
-                    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='360'%3E%3Crect width='100%25' height='100%25' fill='%23334155'/%3E%3C/svg%3E"
-                }}
+                src={movie?.Poster}
+                alt={`Poster of ${title}`}
+                onError={() => setPosterFailed(true)}
                 className="w-full rounded-lg border border-slate-800"
               />
             ) : (

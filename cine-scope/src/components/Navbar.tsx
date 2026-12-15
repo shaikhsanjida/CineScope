@@ -4,7 +4,10 @@ function Navbar() {
   return (
     <div className="mx-auto max-w-5xl px-5 lg:px-0">
       <header className="flex items-center justify-between py-4">
-        <NavLink to="/" className="text-lg font-bold text-amber-400">
+        <NavLink
+          to="/"
+          className="rounded text-lg font-bold text-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
           CineScope
         </NavLink>
 
@@ -12,7 +15,9 @@ function Navbar() {
           <NavLink
             to="/"
             className={({ isActive }) =>
-              isActive ? "text-amber-400" : "text-slate-300 hover:text-white"
+              `rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                isActive ? "text-amber-400" : "text-slate-300 hover:text-white"
+              }`
             }
           >
             Home
@@ -20,7 +25,9 @@ function Navbar() {
           <NavLink
             to="/favorites"
             className={({ isActive }) =>
-              isActive ? "text-amber-400" : "text-slate-300 hover:text-white"
+              `rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                isActive ? "text-amber-400" : "text-slate-300 hover:text-white"
+              }`
             }
           >
             Favorites

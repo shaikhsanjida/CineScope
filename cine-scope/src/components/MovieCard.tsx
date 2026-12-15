@@ -1,20 +1,31 @@
+import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import type { MovieSummary } from "../lib/omdb"
 
 function MovieCard({ movie }: { movie: MovieSummary }) {
+  const [imgFailed, setImgFailed] = useState(false)
+
+  useEffect(() => {
+    setImgFailed(false)
+  }, [movie.imdbID, movie.Poster])
+
+  const title = movie.Title?.trim() || "movie"
+  const showFallback = !movie.Poster || movie.Poster === "N/A" || imgFailed
+
   return (
     <Link
       to={`/movie/${movie.imdbID}`}
-      className="block overflow-hidden rounded-lg border border-slate-800 bg-slate-800/50 transition hover:border-amber-400/50"
+      className="block overflow-hidden rounded-lg border border-slate-800 bg-slate-800/50 transition hover:border-amber-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
     >
-      {movie.Poster === "N/A" ? (
+      {showFallback ? (
         <div className="flex h-72 w-full items-center justify-center bg-slate-700 text-4xl">
           <span role="img" aria-label="No poster available">🎬</span>
         </div>
       ) : (
         <img
           src={movie.Poster}
-          alt={`Poster of ${movie.Title}`}
+          alt={`Poster of ${title}`}
+          onError={() => setImgFailed(true)}
           className="h-72 w-full object-cover"
         />
       )}
@@ -32,10 +43,6 @@ function MovieCard({ movie }: { movie: MovieSummary }) {
                 : "bg-amber-500/20 text-amber-300"
             }`}
           >
-            {movie.Type}
-          </span>
-
-          <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-300">
             {movie.Type}
           </span>
         </div>

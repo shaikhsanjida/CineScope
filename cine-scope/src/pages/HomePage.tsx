@@ -110,7 +110,7 @@ export default function HomePage() {
                 key={value}
                 onClick={() => setTypeFilter(value)}
                 aria-pressed={typeFilter === value}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                   typeFilter === value
                     ? "bg-amber-400 text-slate-900"
                     : "bg-slate-800 text-slate-300 hover:bg-slate-700"
@@ -126,7 +126,7 @@ export default function HomePage() {
               placeholder="Year (e.g. 2008)"
               aria-label="Filter by year"
               maxLength={4}
-              className="w-36 rounded-full border border-slate-700 bg-slate-800 px-4 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400"
+              className="w-36 rounded-full border border-slate-700 bg-slate-800 px-4 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             />
           </div>
           {status === "success" && debouncedQuery.trim() !== "" && movies.length > 0 && (
@@ -188,7 +188,7 @@ export default function HomePage() {
             <div className="mt-8 text-center">
               <button
                 onClick={loadMore}
-                className="rounded-lg bg-amber-400 px-6 py-2.5 font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50"
+                className="rounded-lg bg-amber-400 px-6 py-2.5 font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 disabled={isLoadingMore}
               >
                 {isLoadingMore ? "Loading..." : "Load More"}
