@@ -1,14 +1,27 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
 import { getMovieById } from "../lib/omdb"
-import type { MovieDetail } from "../lib/omdb"
+import type { MovieDetail, MovieSummary } from "../lib/omdb"
 
-function MovieDetailPage() {
+interface MovieDetailPageProps {
+  isFavorite: (imdbID: string) => boolean
+  onToggleFavorite: (movie: MovieSummary) => void
+  favoritesCount: number
+}
+
+function MovieDetailPage({
+  isFavorite,
+  onToggleFavorite,
+  favoritesCount,
+}: MovieDetailPageProps) {
   const { imdbID } = useParams()
   const [movie, setMovie] = useState<MovieDetail | null>(null)
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
   const [error, setError] = useState("")
   const [posterFailed, setPosterFailed] = useState(false)
+
+  // Keep favoritesCount referenced so TypeScript doesn't flag an unused prop if noUnusedLocals is enabled
+  void favoritesCount
 
   useEffect(() => {
     setPosterFailed(false)
@@ -91,6 +104,19 @@ function MovieDetailPage() {
 
   const title = movie?.Title?.trim() || "movie"
   const showPoster = Boolean(movie?.Poster && movie.Poster !== "N/A" && !posterFailed)
+  const favorited = movie ? isFavorite(movie.imdbID) : false
+
+  function handleToggle() {
+    if (!movie) return
+    const summary: MovieSummary = {
+      imdbID: movie.imdbID,
+      Title: movie.Title,
+      Year: movie.Year,
+      Type: movie.Type,
+      Poster: movie.Poster,
+    }
+    onToggleFavorite(summary)
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -121,7 +147,28 @@ function MovieDetailPage() {
           </div>
 
           <div>
-            <h1 className="text-3xl font-bold text-white">{movie?.Title}</h1>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h1 className="text-3xl font-bold text-white">{movie?.Title}</h1>
+              {movie && (
+                <button
+                  type="button"
+                  onClick={handleToggle}
+                  aria-pressed={favorited}
+                  aria-label={
+                    favorited
+                      ? `Remove ${movie.Title} from favorites`
+                      : `Add ${movie.Title} to favorites`
+                  }
+                  className={`rounded-lg border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    favorited
+                      ? "border-amber-400/60 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25"
+                      : "border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500"
+                  }`}
+                >
+                  {favorited ? "❤️ Saved" : "🤍 Save"}
+                </button>
+              )}
+            </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="rounded bg-slate-800 px-2 py-0.5 text-sm text-slate-300">
                 {movie?.Year}

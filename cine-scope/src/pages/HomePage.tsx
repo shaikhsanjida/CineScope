@@ -11,7 +11,17 @@ import SearchBar from "../components/SearchBar"
 
 type Status = "idle" | "loading" | "success" | "error"
 
-export default function HomePage() {
+interface HomePageProps {
+  isFavorite: (imdbID: string) => boolean
+  onToggleFavorite: (movie: MovieSummary) => void
+  favoritesCount: number
+}
+
+export default function HomePage({
+  isFavorite,
+  onToggleFavorite,
+  favoritesCount,
+}: HomePageProps) {
   const [query, setQuery] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
   const [typeFilter, setTypeFilter] = useState("")
@@ -96,7 +106,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-900">
       <div className="max-w-6xl mx-auto px-5 lg:px-0">
-        <Navbar />
+        <Navbar favoritesCount={favoritesCount} />
         <Hero />
         <SearchBar value={query} onChange={setQuery} onSubmit={setQuery} />
         <div className="mx-auto max-w-5xl px-4">
@@ -142,7 +152,12 @@ export default function HomePage() {
               <h2 className="text-lg font-semibold text-white">Popular right now</h2>
               <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {seedMovies.map((m) => (
-                  <MovieCard key={m.imdbID} movie={m} />
+                  <MovieCard
+                    key={m.imdbID}
+                    movie={m}
+                    isFavorite={isFavorite(m.imdbID)}
+                    onToggleFavorite={onToggleFavorite}
+                  />
                 ))}
               </div>
             </>
@@ -165,7 +180,12 @@ export default function HomePage() {
           {status === "success" && movies.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
               {movies.map((m) => (
-                <MovieCard key={m.imdbID} movie={m} />
+                <MovieCard
+                  key={m.imdbID}
+                  movie={m}
+                  isFavorite={isFavorite(m.imdbID)}
+                  onToggleFavorite={onToggleFavorite}
+                />
               ))}
             </div>
           )}
