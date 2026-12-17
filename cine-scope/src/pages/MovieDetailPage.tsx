@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
+import RatingBadge from "../components/RatingBadge"
+import { formatRuntime, releaseYear, shortSource } from "../lib/helpers"
 import { getMovieById } from "../lib/omdb"
 import type { MovieDetail, MovieSummary } from "../lib/omdb"
 
@@ -105,18 +107,7 @@ function MovieDetailPage({
   const title = movie?.Title?.trim() || "movie"
   const showPoster = Boolean(movie?.Poster && movie.Poster !== "N/A" && !posterFailed)
   const favorited = movie ? isFavorite(movie.imdbID) : false
-
-  function handleToggle() {
-    if (!movie) return
-    const summary: MovieSummary = {
-      imdbID: movie.imdbID,
-      Title: movie.Title,
-      Year: movie.Year,
-      Type: movie.Type,
-      Poster: movie.Poster,
-    }
-    onToggleFavorite(summary)
-  }
+  const formattedRuntime = movie ? formatRuntime(movie.Runtime) : null
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -152,7 +143,16 @@ function MovieDetailPage({
               {movie && (
                 <button
                   type="button"
-                  onClick={handleToggle}
+                  onClick={() => {
+                    const summary: MovieSummary = {
+                      imdbID: movie.imdbID,
+                      Title: movie.Title,
+                      Year: movie.Year,
+                      Type: movie.Type,
+                      Poster: movie.Poster,
+                    }
+                    onToggleFavorite(summary)
+                  }}
                   aria-pressed={favorited}
                   aria-label={
                     favorited
@@ -169,34 +169,53 @@ function MovieDetailPage({
                 </button>
               )}
             </div>
+
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="rounded bg-slate-800 px-2 py-0.5 text-sm text-slate-300">
-                {movie?.Year}
-              </span>
-              {movie?.Rated !== "N/A" && (
+              {movie?.Year && movie.Year !== "N/A" && (
+                <span
+                  title={movie.Year}
+                  className="rounded bg-slate-800 px-2 py-0.5 text-sm text-slate-300"
+                >
+                  {releaseYear(movie.Year)}
+                </span>
+              )}
+              {movie?.Rated && movie.Rated !== "N/A" && (
                 <span className="rounded border border-slate-700 px-2 py-0.5 text-sm text-slate-300">
-                  {movie?.Rated}
+                  {movie.Rated}
                 </span>
               )}
-              {movie?.Runtime !== "N/A" && (
+              {formattedRuntime && (
                 <span className="rounded bg-slate-800 px-2 py-0.5 text-sm text-slate-300">
-                  {movie?.Runtime}
+                  {formattedRuntime}
                 </span>
               )}
-              {movie?.imdbRating && movie.imdbRating !== "N/A" && (
-                <span className="rounded bg-amber-400/10 px-2 py-0.5 text-sm font-semibold text-amber-400">
-                  ★ {movie.imdbRating}
-                </span>
-              )}
+              {movie?.imdbRating && <RatingBadge rating={movie.imdbRating} />}
             </div>
+
             <div className="mt-3 flex flex-wrap gap-2">
-              {movie?.Genre !== "N/A" &&
-                movie?.Genre.split(", ").map((g) => (
+              {movie?.Genre &&
+                movie.Genre !== "N/A" &&
+                movie.Genre.split(", ").map((g) => (
                   <span key={g} className="rounded-full bg-sky-500/10 px-3 py-1 text-xs text-sky-300">
                     {g}
                   </span>
                 ))}
             </div>
+
+            {movie?.Ratings?.length ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {movie.Ratings.map((r) => (
+                  <span
+                    key={r.Source}
+                    className="rounded bg-slate-800/70 px-2.5 py-1 text-xs text-slate-300"
+                  >
+                    {shortSource(r.Source)}:{" "}
+                    <span className="font-semibold text-white">{r.Value}</span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
             <p className="mt-6 max-w-3xl leading-relaxed text-slate-300">{movie?.Plot}</p>
             <dl className="mt-8 max-w-3xl space-y-2 text-sm">
               {infoRows.map(([label, value]) => (
