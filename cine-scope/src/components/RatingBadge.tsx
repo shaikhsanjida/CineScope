@@ -4,7 +4,7 @@ const TIER_CLASSES: Record<RatingTier, string> = {
   high: "bg-emerald-500/15 text-emerald-300",
   mid: "bg-amber-500/15 text-amber-300",
   low: "bg-rose-500/15 text-rose-300",
-  unknown: "bg-slate-700/50 text-slate-400",
+  unknown: "bg-slate-700/50 text-slate-300",
 }
 
 function RatingBadge({ rating }: { rating: string }) {

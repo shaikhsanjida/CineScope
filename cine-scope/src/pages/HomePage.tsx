@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import debounce from "lodash.debounce"
 import { seedMovies } from "../data/seedMovies"
 import type { MovieSummary } from "../lib/omdb"
 import { searchMovies } from "../lib/omdb"
 
 import MovieCard from "../components/MovieCard.tsx"
 import SkeletonCard from "../components/SkeletonCard.tsx"
-import Navbar from "../components/Navbar"
 import Hero from "../components/Hero"
 import SearchBar from "../components/SearchBar"
 
@@ -14,35 +14,44 @@ type Status = "idle" | "loading" | "success" | "error"
 interface HomePageProps {
   isFavorite: (imdbID: string) => boolean
   onToggleFavorite: (movie: MovieSummary) => void
-  favoritesCount: number
 }
 
-export default function HomePage({
-  isFavorite,
-  onToggleFavorite,
-  favoritesCount,
-}: HomePageProps) {
+export default function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
   const [query, setQuery] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
-  const [typeFilter, setTypeFilter] = useState("")
-  const [yearInput, setYearInput] = useState("")
   const [movies, setMovies] = useState<MovieSummary[]>([])
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [status, setStatus] = useState<Status>("idle")
+  const [typeFilter, setTypeFilter] = useState("")
+  const [yearInput, setYearInput] = useState("")
   const [error, setError] = useState("")
   const [isLoadingMore, setIsLoadingMore] = useState(false)
 
+  const debouncedSetQuery = useMemo(
+    () =>
+      debounce((nextValue: string) => {
+        setDebouncedQuery(nextValue)
+      }, 500),
+    []
+  )
+
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query), 300)
-    return () => clearTimeout(timer)
-  }, [query])
+    debouncedSetQuery(query)
+  }, [query, debouncedSetQuery])
+
+  useEffect(() => {
+    return () => {
+      debouncedSetQuery.cancel()
+    }
+  }, [debouncedSetQuery])
 
   useEffect(() => {
     setPage(1)
 
     if (debouncedQuery.trim() === "") {
       setMovies([])
+      setPage(1)
       setTotal(0)
       setStatus("idle")
       return
@@ -105,8 +114,8 @@ export default function HomePage({
 
   return (
     <div className="min-h-screen bg-slate-900">
-      <div className="max-w-6xl mx-auto px-5 lg:px-0">
-        <Navbar favoritesCount={favoritesCount} />
+      <div className="max-w-5xl mx-auto px-5 lg:px-0">
+        <h1 className="sr-only">CineScope - movie search</h1>
         <Hero />
         <SearchBar value={query} onChange={setQuery} onSubmit={setQuery} />
         <div className="mx-auto max-w-5xl px-4">
@@ -130,13 +139,13 @@ export default function HomePage({
               </button>
             ))}
             <input
-              type="text"
-              value={yearInput}
-              onChange={(e) => setYearInput(e.target.value)}
-              placeholder="Year (e.g. 2008)"
+              type="date"
+              value={yearInput ? `${yearInput}-01-01` : ""}
+              onChange={(e) =>
+                setYearInput(e.target.value ? e.target.value.slice(0, 4) : "")
+              }
               aria-label="Filter by year"
-              maxLength={4}
-              className="w-36 rounded-full border border-slate-700 bg-slate-800 px-4 py-1.5 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="rounded-full border border-slate-700 bg-slate-800 px-4 py-1.5 text-sm text-white outline-none focus:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             />
           </div>
           {status === "success" && debouncedQuery.trim() !== "" && movies.length > 0 && (
@@ -146,7 +155,7 @@ export default function HomePage({
             </p>
           )}
         </div>
-        <section className="mx-auto px-4 py-10">
+        <section className="mx-auto max-w-5xl px-4 py-10">
           {status === "idle" && (
             <>
               <h2 className="text-lg font-semibold text-white">Popular right now</h2>

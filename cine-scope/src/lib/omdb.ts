@@ -1,6 +1,3 @@
-import { useState, useEffect } from "react"
-import { useDebounce } from "../hooks/useDebounce"
-
 const API_BASE = "https://www.omdbapi.com/"
 
 export interface MovieSummary {
@@ -16,11 +13,6 @@ export interface SearchResult {
   totalResults: number
 }
 
-export interface MovieRating {
-  Source: string
-  Value: string
-}
-
 export interface MovieDetail extends MovieSummary {
   Rated: string
   Released: string
@@ -34,7 +26,7 @@ export interface MovieDetail extends MovieSummary {
   Country: string
   Awards: string
   imdbRating: string
-  Ratings?: MovieRating[]
+  Ratings: { Source: string; Value: string }[]
 }
 
 export function buildSearchUrl(
@@ -42,7 +34,7 @@ export function buildSearchUrl(
   page: number,
   apiKey: string,
   type?: string,
-  year?: string,
+  year?: string
 ): string {
   const params = new URLSearchParams()
   params.set("s", query)
@@ -75,12 +67,9 @@ export async function searchMovies(
   query: string,
   page = 1,
   type?: string,
-  year?: string,
-  signal?: AbortSignal,
+  year?: string
 ): Promise<SearchResult> {
-  const res = await fetch(buildSearchUrl(query, page, omdbApiKey(), type, year), {
-    signal,
-  })
+  const res = await fetch(buildSearchUrl(query, page, omdbApiKey(), type, year))
   if (!res.ok) {
     throw new Error(`OMDB request failed with status ${res.status}`)
   }
@@ -94,8 +83,8 @@ export async function searchMovies(
   }
 }
 
-export async function getMovieById(imdbID: string, signal?: AbortSignal): Promise<MovieDetail> {
-  const res = await fetch(buildDetailUrl(imdbID, omdbApiKey()), { signal })
+export async function getMovieById(imdbID: string): Promise<MovieDetail> {
+  const res = await fetch(buildDetailUrl(imdbID, omdbApiKey()))
   if (!res.ok) {
     throw new Error(`OMDB request failed with status ${res.status}`)
   }
@@ -104,52 +93,4 @@ export async function getMovieById(imdbID: string, signal?: AbortSignal): Promis
     throw new Error(data.Error ?? "OMDB returned an error")
   }
   return data as MovieDetail
-}
-
-export function useMovieSearch(
-  rawQuery: string,
-  delay = 400,
-  page = 1,
-  type?: string,
-  year?: string,
-) {
-  const debouncedQuery = useDebounce(rawQuery.trim(), delay)
-  const [results, setResults] = useState<MovieSummary[]>([])
-  const [totalResults, setTotalResults] = useState(0)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!debouncedQuery) {
-      setResults([])
-      setTotalResults(0)
-      setError(null)
-      setLoading(false)
-      return
-    }
-
-    const controller = new AbortController()
-    setLoading(true)
-    setError(null)
-
-    searchMovies(debouncedQuery, page, type, year, controller.signal)
-      .then((data) => {
-        setResults(data.movies)
-        setTotalResults(data.totalResults)
-        setLoading(false)
-      })
-      .catch((err: unknown) => {
-        if (err instanceof Error && err.name === "AbortError") {
-          return
-        }
-        setResults([])
-        setTotalResults(0)
-        setError(err instanceof Error ? err.message : "Failed to fetch movies")
-        setLoading(false)
-      })
-
-    return () => controller.abort()
-  }, [debouncedQuery, delay, page, type, year])
-
-  return { results, totalResults, loading, error, debouncedQuery }
 }

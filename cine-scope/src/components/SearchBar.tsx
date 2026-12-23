@@ -18,6 +18,7 @@ export default function SearchBar({ value, onChange, onSubmit }: SearchBarProps)
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search movies..."
+        aria-label="Search movies"
         className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-slate-100 placeholder-slate-400 focus:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
       />
       <button
