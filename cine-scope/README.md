@@ -28,9 +28,9 @@ If you are developing a production application, we recommend enabling type-aware
   }
 }
 ```
-![CineScope Week 1 Screenshot](screenshot/Week1sc.png)
-![CineScope Week 2 Skeleton Loading](screenshot/skeletoncard.png)
-![CineScope Week 2 Live Results](screenshot/liveresults.png)
+![CineScope Week 1 Screenshot](Screenshot/Week1sc.png)
+![CineScope Week 2 Skeleton Loading](Screenshot/skeletoncard.png)
+![CineScope Week 2 Live Results](Screenshot/liveresults.png)
 
 
 - `/` — `HomePage` (home search, filters, and paginated results)
@@ -38,12 +38,12 @@ If you are developing a production application, we recommend enabling type-aware
 - `/favorites` — `FavoritesPlaceholder` (placeholder screen for saved favorites)
 - `*` — `NotFoundPage` (themed 404 screen with **Back to search**)
 
-![CineScope Week 3 Detail Page](screenshot/DetailPage.png)
-![CineScope Week 3  404 Page](screenshot/404page.png)
+![CineScope Week 3 Detail Page](Screenshot/DetailPage.png)
+![CineScope Week 3  404 Page](Screenshot/404page.png)
 
-![CineScope at 320px](screenshot/Mobile.png) 
-![CineScope at 768px](screenshot/Tablet.png) 
-![CineScope at 1440px](screenshot/Desktop.png)
+![CineScope at 320px](Screenshot/Mobile.png) 
+![CineScope at 768px](Screenshot/Tablet.png) 
+![CineScope at 1440px](Screenshot/Desktop.png)
 
 A11y: Audited `<img>` tags for `alt` text and `onError` fallbacks, labeled icon/emoji controls with `aria-label`, and added `focus-visible` rings across interactive elements.
 
@@ -57,3 +57,8 @@ Run the test suite once with:
 ```bash
 npm test
 ```
+- **Helpers (`src/lib/helpers.test.ts`):** 11 tests covering `releaseYear`, `formatRuntime`, `ratingTier`, and `shortSource` (including `N/A`, empty strings, and rating thresholds).
+- **URL builders (`src/lib/omdb.test.ts`):** 5 tests covering `buildSearchUrl` and `buildDetailUrl` (query params, space encoding, optional `type`/`year`, and full plot).
+- **Storage hook (`src/hooks/UseLocalStorage.test.ts`):** 2 tests covering `UseLocalStorage` initial values and reading saved arrays with `jsdom`.
+
+Total: **18 passed** across 3 test files.
